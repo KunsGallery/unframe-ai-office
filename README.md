@@ -138,3 +138,7 @@ AI 요약은 누를 때만 Claude API를 1번 호출해요 (Claude Opus 5.5, 빠
 
 ## 그래픽 출처
 캐릭터·가구·바닥·벽 스프라이트와 말풍선은 [Pixel Agents](https://github.com/pixel-agents-hq/pixel-agents) (MIT)에서 가져왔고, 캐릭터 원작은 JIK-A-4의 Metro City 팩입니다. 라이선스 전문: `web/assets/LICENSE-pixel-agents.txt`
+
+### 아이패드 데스크 펫
+- 상단 ⋯ → **펫 전체화면**, 또는 로그인 후 `/#pet` 접속. 가로·세로 화면 모두 지원합니다. 전체 화면 버튼이 지원되지 않는 Safari에서는 공유 → 홈 화면에 추가로 주소창 없는 화면을 사용할 수 있습니다. 화면 켜두기는 브라우저 지원 여부에 따라 동작합니다.
+- 펫·Claude 상태·물 마시기 기록·펫 대화는 기존 로그인과 동일한 Office 데이터에서 가져옵니다. 업무 세부 내용은 기본 숨김이며 버튼으로 일시 표시할 수 있습니다. 별도 API·권한·DB 변경 없음.
