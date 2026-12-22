@@ -116,14 +116,14 @@ export function initPet(ctx) {
   });
 
   async function feed() {
-    const g = growth(me.id); if (!g.left) return;
+    const g = growth(me.id); if (!g.left) return false;
     fedAnim = Date.now();
     try {
       await work.feedPet(g.fed + 1, dayKey());
       ctx.onFeed && ctx.onFeed();
       const p = petInfo(me);
-      toast(['🍖 냠냠! ', '🦴 와구와구! ', '🥕 오물오물! '][g.fed % 3] + `${p.name}가 좋아해요 💕`);
-    } catch (err) { toast('간식을 주지 못했어요 (' + (err.code || err.message) + ')'); }
+      toast(['🍖 냠냠! ', '🦴 와구와구! ', '🥕 오물오물! '][g.fed % 3] + `${p.name}가 좋아해요 💕`); return true;
+    } catch (err) { toast('간식을 주지 못했어요 (' + (err.code || err.message) + ')'); return false; }
   }
   // 👏 응원: 상대 습관 옆 버튼. 같은 습관은 하루 한 번
   const cheered = (to, tid) => cheers.some(c => c.from === me.id && c.to === to && c.tracker === tid && c.day === dayKey());
@@ -397,7 +397,7 @@ export function initPet(ctx) {
   work.onPetState(st => { petState = st; renderSlot(); ctx.onLevels && ctx.onLevels(); });
 
   return {
-    levelOf, growth, cheered, renderAchExtra,
+    levelOf, growth, cheered, renderAchExtra, feedDesk:()=>ctx.isActive()?feed():false,
     openLetters() { setTimeout(() => $('lgLetters')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 250); },
     renderSlot, moodFor, openSettings, openChat, async askDesk(text){if(!ctx.isActive())throw Error('다시 로그인해 주세요.');if(sending||cdlg?.open)throw Error('진행 중인 대화를 먼저 마쳐 주세요.');chat=loadChat();return send(text);}, closeChat(){voice?.dispose();voice=null;if(cdlg?.open)cdlg.close();},
     moods: () => moods,

@@ -137,3 +137,58 @@ body.pet-desk-open #tabbar{display:none!important;}
 #petDesk .desk-stage{width:min(100%,83.08vh);}
 @media (orientation:portrait),(max-width:700px){#petDesk .desk-stage{width:min(100%,60.57vh);}}
 @media(max-height:600px) and (orientation:landscape){#petDesk .desk-stage{width:min(100%,62.31vh);}}
+
+/* Living house and useful desk controls. */
+#petDesk[data-room=blue]{--pet-wall:#D6E4E7;--pet-wall-line:#CBDCE2;--pet-roof:#386A9B;}
+#petDesk[data-room=forest]{--pet-wall:#DDE5CD;--pet-wall-line:#C8D4B7;--pet-roof:#476E59;}
+#petDesk[data-rug=rose]{--pet-rug-edge:#874F67;--pet-rug:#C78F9C;--pet-rug-inner:#BB7989;}
+#petDesk[data-rug=olive]{--pet-rug-edge:#52654C;--pet-rug:#A4B78A;--pet-rug-inner:#8FA271;}
+#petDesk[data-phase=night]{--pet-sky-top:#0D213D;--pet-sky-bottom:#304569;}
+#petDesk[data-phase=evening]{--pet-sky-top:#68597B;--pet-sky-bottom:#E0A87E;}
+.desk-night-stars{opacity:0;}#petDesk[data-phase=night] .desk-night-stars{opacity:1;}
+.desk-lamp-art,.desk-toy-art{display:none;}#petDesk[data-lamp=left] .desk-lamp-art,#petDesk[data-lamp=right] .desk-lamp-art,#petDesk[data-toy=left] .desk-toy-art,#petDesk[data-toy=right] .desk-toy-art{display:block;}
+#petDesk[data-lamp=left] .desk-lamp-art{transform:translateX(-310px);}
+#petDesk[data-toy=left] .desk-toy-art{transform:translateX(-240px);}
+.desk-lamp-glow{opacity:0;}#petDesk[data-phase=night] .desk-lamp-glow,#petDesk[data-phase=evening] .desk-lamp-glow{opacity:.28;}
+.desk-life-panel{margin-top:14px;padding:11px 12px;border:1px solid #a8c4ed26;border-radius:14px;background:#101e3280;}
+.desk-life-top{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:#d7e9fc;gap:6px;}
+#deskHomeTime{font-size:9px;letter-spacing:.12em;color:#9ec0df;}
+.desk-life-stats{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:9px 0;}
+.desk-life-stats>div{background:#ffffff08;border:1px solid #ffffff12;border-radius:8px;padding:7px 9px;display:flex;flex-direction:column;gap:4px;min-width:0;}
+.desk-life-stats small{color:#b4c4dd;font-size:11px;}
+.desk-life-stats strong{font-size:19px;font-weight:650;}
+#deskGrowth{height:6px;width:100%;accent-color:#93cfc7;}
+.desk-life-actions{display:grid;grid-template-columns:1fr 1fr;gap:5px;}
+#petDesk .desk-life-actions button{font-size:12px;min-height:37px;padding:6px 8px;text-align:center;}
+#petDesk .desk-life-actions #deskCustomize{grid-column:1/-1;}
+#petDesk button:disabled{opacity:.45;cursor:default;}
+#petDesk .desk-board{grid-template-rows:auto auto auto;}
+.desk-board-tabs{display:flex;gap:5px;margin-bottom:9px;position:relative;z-index:2;flex-wrap:wrap;}
+#petDesk .desk-board-tabs button{min-height:29px;padding:5px 9px;font-size:11px;border-radius:6px;color:#bfddda;background:#0e2733;border-color:#94aebd33;}
+#petDesk .desk-board-tabs button[aria-pressed=true]{color:#e2f8e7;border-color:#9beece80;background:#32675977;}
+.desk-board-rows{position:relative;z-index:1;max-height:clamp(68px,17vh,180px);overflow:auto;scrollbar-color:#567c86 transparent;}
+.desk-board-rows[hidden],.desk-board-text[hidden],.desk-board-actions[hidden]{display:none!important;}
+.desk-board-row{display:flex;gap:9px;align-items:center;padding:7px 0;border-top:1px solid #9ccbc52a;color:#defce9;font-size:clamp(13px,1.25vw,18px);}
+.desk-board-row span{flex:1;min-width:0;overflow-wrap:anywhere;}
+.desk-board-row small{color:#a2d6ca;font-size:.78em;min-width:63px;flex:none;}
+#petDesk .desk-board-row button{font-size:11px;min-height:29px;padding:5px 9px;}
+#petDesk #deskFocusMinutes{min-height:38px;background:#162840;border:1px solid #ffffff26;border-radius:9px;color:#e7effb;padding:6px 8px;font:inherit;font-size:12px;}
+#petDesk .desk-settings{position:fixed;width:min(520px,calc(100vw - 28px));max-height:calc(100dvh - 36px);background:#13243c;color:#e9f1ff;border:1px solid #a1bdd44b;border-radius:20px;box-shadow:0 12px 65px #0007;padding:22px;overflow:auto;}
+#petDesk .desk-settings:not([open]){display:none;}
+#petDesk .desk-settings::backdrop{background:#070f20b9;}
+.desk-settings-head{display:flex;justify-content:space-between;align-items:center;gap:12px;}
+.desk-settings-head h2{margin:2px 0 0;font-size:22px;}
+.desk-settings-head small,.desk-settings-note{font-size:11px;color:#b6c9e0;letter-spacing:.06em;}
+.desk-settings p{line-height:1.5;font-size:13px;color:#c1d0e2;}
+.desk-decor-row{border-top:1px solid #ffffff20;padding:9px 0;}
+.desk-decor-row>strong{font-size:13px;display:block;margin-bottom:7px;}
+.desk-decor-options{display:flex;flex-wrap:wrap;gap:5px;}
+#petDesk .desk-decor-options button{font-size:12px;min-height:39px;padding:7px 9px;display:flex;flex-direction:column;align-items:center;gap:2px;}
+.desk-decor-options button small{font-size:10px;color:#c7d1e0;}
+.desk-reminder-label{display:flex;align-items:center;gap:8px;margin:14px 0 0;font-size:13px;}
+#deskEndTime{background:#243956;border:1px solid #ffffff30;border-radius:8px;color:#fff;padding:8px;min-width:0;}
+@media(orientation:portrait),(max-width:700px){.desk-life-panel{grid-column:1/-1;margin:6px 0 0;display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;padding:7px 9px;}.desk-life-top{grid-column:1/-1;}.desk-life-stats{margin:0;}.desk-life-actions{grid-template-columns:1fr 1fr;}.desk-life-stats>div{padding:5px 6px;}.desk-life-stats strong{font-size:15px;}#petDesk .desk-life-actions button{min-height:30px;font-size:10px;padding:4px;}.desk-board-tabs{margin-bottom:4px}.desk-board-rows{max-height:14vh;}}
+@media(max-height:600px) and (orientation:landscape){.desk-life-panel{margin-top:5px;padding:5px 7px;}.desk-life-stats{margin:4px 0;}.desk-life-stats>div{padding:4px 6px;gap:1px;}.desk-life-stats strong{font-size:15px;}#petDesk .desk-life-actions button{min-height:25px;font-size:10px;padding:3px;}#petDesk .desk-board-tabs button{min-height:25px;font-size:10px;padding:4px 7px;}.desk-board-tabs{margin-bottom:4px;}.desk-board-rows{max-height:14vh;}}
+
+/* Smaller screens should scroll the rows instead of letting the home cover the timer. */
+@media(max-width:600px),(max-height:520px){#petDesk{grid-template-rows:auto auto auto;align-content:start;overflow-y:auto;gap:14px;}#petDesk .desk-center{margin:0 auto;align-content:start;min-height:auto;}#petDesk .desk-bottom{position:relative;z-index:2;margin-top:8px;}}

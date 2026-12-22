@@ -1242,18 +1242,31 @@ function petState() {
 }
 const petTap = () => { if (activeCare) careDone(); };
 let deskPet = null;
+function deskBrief() {
+  if (!me) return {agenda:[],tasks:[]};
+  const day=today(),time=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Seoul',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date());
+  const minutes=t=>Number(t.slice(0,2))*60+Number(t.slice(3,5));
+  const agenda=(calUi?.events()||[]).filter(e=>e.day<=day&&(e.endDay||e.day)>=day&&(e.owner===me.id||e.cal==='unframe'||e.cal==='kuns'||e.shared===true)).sort((a,b)=>(a.time||'00:00').localeCompare(b.time||'00:00')).map(e=>({id:e.id||e.day+'-'+e.title+'-'+e.time,title:String(e.title||'일정'),when:e.day<day||!e.time?'하루 종일':e.time,notice:e.day===day&&/^\d{2}:\d{2}$/.test(e.time||'')&&minutes(e.time)-minutes(time)>=0&&minutes(e.time)-minutes(time)<=10}));
+  const tasks=boardItems.filter(b=>!b.done&&(b.assignee===me.id||(!b.assignee&&b.by===me.id))).sort((a,b)=>(a.due||'9999').localeCompare(b.due||'9999')).map(b=>({id:b.id,title:b.text,when:!b.due?'기한 없음':b.due<day?'기한 지남':b.due===day?'오늘 마감':b.due.slice(5).replace('-','/')+'까지'}));
+  return {agenda,tasks};
+}
+function recordDeskCare(kind){if(!me||!CARE[kind])return;if(activeCare===kind){careDone();return;}const counts=loadJSON(careKey(),{});counts[kind]=(counts[kind]||0)+1;saveJSON(careKey(),counts);careLast[kind]=Date.now();}
 function openDeskPet() {
   if (!me) return;
   if (!deskPet) deskPet = createDeskPet({
     root: $('petDesk'),
     getState: () => me ? { ...petState(), connection: $('conn').classList.contains('on') } : null,
     getSheet: kind => office.petSheet(kind),
+    getOwner: () => me?.id || '',
+    getGrowth: () => me ? petUi?.growth(me.id) : null,
+    getBrief: deskBrief,
     onCare: petTap,
-    onWater: () => {
-      if (activeCare === 'water') { careDone(); return; }
-      const counts = loadJSON(careKey(), {}); counts.water = (counts.water || 0) + 1;
-      saveJSON(careKey(), counts); careLast.water = Date.now();
-      toast('💧 잘했어요! 오늘 ' + counts.water + '잔째');
+    onCareComplete: recordDeskCare,
+    onFeed: () => petUi?.feedDesk(),
+    onCompleteTask: async id => {
+      const item=boardItems.find(b=>b.id===id&&!b.done&&me&&(b.assignee===me.id||(!b.assignee&&b.by===me.id)));
+      if(!item)throw Error('이미 완료됐거나 내 할 일이 아니에요.');
+      await store.toggleBoard(item);
     },
     onChat: () => petUi?.openChat(),
     onAsk: text => petUi?.askDesk(text),
