@@ -9,8 +9,9 @@ export const koreanVoices = (list=[]) => list.filter(v=>/^ko(?:[-_]|$)/i.test(v.
 export function createPetVoice({dialog,onSend,isBusy,lastReply,win=window,doc=document}){
  const $=id=>dialog.querySelector('#'+id), synth=win.speechSynthesis, Recognition=win.SpeechRecognition||win.webkitSpeechRecognition;
  const mic=$('pcMic'), status=$('pcVoiceStatus'), select=$('pcVoiceChoice'), style=$('pcVoiceStyle'), auto=$('pcAutoVoice'), replay=$('pcReplay'), sample=$('pcVoiceSample'), input=$('petChatIn');
+ const dictation=$('pcDictation');
  const key='unframe-pet-voice-v1';let saved={};try{saved=JSON.parse(win.localStorage.getItem(key)||'{}')||{};}catch{}
- let rec=null, timer=0, utterance=null, speechTimer=0, active=true;
+ let rec=null, timer=0, endTimer=0, utterance=null, speechTimer=0, active=true;
  const tell=t=>{status.textContent=t;};
  function fill(){const all=koreanVoices(synth?.getVoices?.()||[]), current=select.value||saved.voice||'';
    select.replaceChildren(new Option('기기 기본 한국어',''));
@@ -22,7 +23,7 @@ export function createPetVoice({dialog,onSend,isBusy,lastReply,win=window,doc=do
  fill();synth?.addEventListener?.('voiceschanged',fill);
  select.onchange=style.onchange=()=>{saved={voice:select.value,style:style.value};try{win.localStorage.setItem(key,JSON.stringify(saved));}catch{}};
  function micState(on){mic.setAttribute('aria-pressed',String(on));mic.textContent=on?'■ 듣기 종료':'🎙 말하기';}
- function abort(){const r=rec;rec=null;clearTimeout(timer);micState(false);if(r)try{r.abort();}catch{}}
+ function abort(){const r=rec;rec=null;clearTimeout(timer);clearTimeout(endTimer);micState(false);if(r)try{r.abort();}catch{}}
  function stop(){clearTimeout(speechTimer);utterance=null;if(synth?.speaking||synth?.pending)synth.cancel();replay.textContent='🔊 답변 듣기';}
  function speak(text){
    if(!active||!dialog.open||!text)return;
@@ -41,19 +42,22 @@ export function createPetVoice({dialog,onSend,isBusy,lastReply,win=window,doc=do
    if(!active||!dialog.open||isBusy())return;
    if(rec){try{rec.stop();}catch{abort();}return;}
    stop();auto.checked=true;
-   if(!Recognition){tell('Safari에서 열거나 키보드의 받아쓰기 마이크를 이용해 주세요.');input.focus();return;}
+   if(!Recognition){tell('기기 음성인식을 지원하지 않아요. 키보드 받아쓰기를 눌러주세요.');input.focus();return;}
    let r;try{r=new Recognition();}catch{tell('마이크를 사용할 수 없어요. 키보드 받아쓰기를 이용해 주세요.');return;}
    rec=r;let final='',partial='';const draft=input.value;
    r.lang='ko-KR';r.interimResults=true;r.continuous=false;r.maxAlternatives=1;
    micState(true);tell('마이크 연결 중…');
-   r.onstart=()=>{if(rec===r)tell('듣고 있어요. 말을 마치면 자동으로 보내요.');};
-   r.onresult=e=>{if(rec!==r||!active||!dialog.open)return;final='';partial='';for(let i=0;i<e.results.length;i++){const s=e.results[i][0]?.transcript||'';if(e.results[i].isFinal)final+=s;else partial+=s;}input.value=(final+partial).slice(0,1000);};
-   r.onerror=e=>{if(rec!==r)return;abort();if(!input.value)input.value=draft;tell(e.error==='not-allowed'?'마이크 권한과 Siri·받아쓰기 설정을 확인해 주세요. Safari 또는 키보드 받아쓰기도 이용할 수 있어요.':'마이크 인식에 실패했어요. 다시 시도하거나 키보드 받아쓰기를 이용해 주세요.');};
-   r.onend=()=>{if(rec!==r)return;rec=null;clearTimeout(timer);micState(false);if(!active||!dialog.open)return;
+   const finish=(release=false)=>{if(rec!==r)return;rec=null;clearTimeout(timer);clearTimeout(endTimer);micState(false);if(release)try{r.abort();}catch{}if(!active||!dialog.open)return;
      if(final.trim()&&!isBusy()){input.value='';tell('펫이 대답을 준비하고 있어요…');onSend(final.trim().slice(0,1000));}
      else{input.value=(final+partial).trim()||draft;tell('인식된 문장을 확인하고 보내거나 다시 말해 주세요.');}};
-   try{r.start();timer=setTimeout(()=>{if(rec!==r)return;try{r.stop();}catch{abort();}setTimeout(()=>{if(rec===r){abort();tell('음성 연결 시간이 지났어요. 키보드 받아쓰기를 이용해 주세요.');}},2500);},18000);}catch{abort();tell('마이크에 연결할 수 없어요. Safari 또는 키보드 받아쓰기를 이용해 주세요.');}
+   r.onstart=()=>{if(rec===r)tell('듣고 있어요. 말을 마치면 자동으로 보내요.');};
+   r.onresult=e=>{if(rec!==r||!active||!dialog.open)return;final='';partial='';for(let i=0;i<e.results.length;i++){const s=e.results[i][0]?.transcript||'';if(e.results[i].isFinal)final+=s;else partial+=s;}input.value=(final+partial).slice(0,1000);if(final.trim()&&!partial.trim()){clearTimeout(endTimer);endTimer=setTimeout(()=>{if(rec===r)finish(true);},1200);try{r.stop();}catch{finish(true);}}};
+   r.onerror=e=>{if(rec!==r)return;if(final.trim()&&e.error==='aborted'){finish(true);return;}abort();if(!input.value)input.value=draft;tell(e.error==='not-allowed'?'마이크 권한과 Siri·받아쓰기 설정을 확인해 주세요. 키보드 받아쓰기도 가능해요.':'기기 음성인식 실패 ('+String(e.error||'unknown')+'). 키보드 받아쓰기를 이용해 주세요.');};
+   r.onend=()=>finish();
+   r.onspeechend=()=>{if(rec===r)try{r.stop();}catch{finish(true);}};
+   try{r.start();timer=setTimeout(()=>{if(rec!==r)return;try{r.stop();}catch{abort();}setTimeout(()=>{if(rec===r){abort();tell('음성 연결 시간이 지났어요. 키보드 받아쓰기를 이용해 주세요.');}},2000);},15000);}catch{abort();tell('마이크에 연결할 수 없어요. Safari 또는 키보드 받아쓰기를 이용해 주세요.');}
  }
+ dictation.onclick=()=>{abort();stop();auto.checked=true;input.focus();tell('키보드의 마이크 아이콘을 눌러 말하고, 보내기를 눌러주세요.');};
  mic.onclick=start;replay.onclick=()=>{if(utterance){stop();tell('음성 재생을 멈췄어요.');}else if(lastReply())speak(lastReply());else tell('대화 후 답변을 들을 수 있어요.');};
  sample.onclick=()=>speak('안녕하세요. 오늘도 곁에서 도와드릴게요.');
  auto.onchange=()=>{if(!auto.checked)stop();tell(auto.checked?'음성 답변이 켜졌어요.':'음성 답변이 꺼졌어요.');};
