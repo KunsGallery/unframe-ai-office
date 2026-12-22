@@ -70,3 +70,70 @@ body.pet-desk-open #tabbar{display:none!important;}
 
 /* The decoration is a circle, not a mask: don't crop the pet or its heart. */
 #petDesk .desk-stage{overflow:visible;}
+
+/* Desk house: a large open-front cutaway, message board, and silent chat. */
+#petDesk{background:radial-gradient(ellipse at 58% 36%,#264b7a 0,#142b4b 44%,#0e1d30 90%);padding:clamp(15px,2.15vw,30px);gap:8px;}
+#petDesk[data-mood=wait]{background:radial-gradient(ellipse at 58% 36%,#655139,#29364a 45%,#101826 90%);}
+#petDesk[data-mood=done]{background:radial-gradient(ellipse at 58% 36%,#285e58,#173b43 45%,#101826 90%);}
+#petDesk .desk-center{grid-template-columns:minmax(180px,.52fr) minmax(0,1.48fr);gap:clamp(20px,4vw,66px);align-items:center;width:100%;max-width:1550px;}
+.desk-home{display:flex;flex-direction:column;min-width:0;gap:8px;align-items:stretch;}
+.desk-kicker{font-size:11px;letter-spacing:.22em;color:#94b9e9;font-weight:700;margin-bottom:12px;}
+#petDesk .desk-clock{font-size:clamp(42px,7.5vw,112px);}
+#petDesk .desk-date{font-size:clamp(14px,1.65vw,22px);margin:9px 0 28px;}
+#petDesk .desk-name{font-size:clamp(23px,3vw,43px);}
+#petDesk .desk-message{font-size:clamp(16px,2vw,24px);min-height:0;}
+#petDesk .desk-stage{aspect-ratio:900/520;width:100%;height:auto;max-height:48vh;max-width:100%;position:relative;border-radius:0;background:none;overflow:visible;align-self:center;}
+#petDesk .desk-stage::before,#petDesk .desk-stage::after{display:none;}
+.desk-house-art{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none;filter:drop-shadow(0 12px 22px #06121b75);}
+#deskPetCanvas{position:absolute;inset:0;object-fit:contain;z-index:1;}
+.desk-house-label{position:absolute;bottom:0;right:8%;color:#bac9d97e;font-size:9px;letter-spacing:.16em;}
+.desk-board{position:relative;align-self:stretch;display:grid;grid-template-rows:auto minmax(52px,auto);padding:13px 20px 18px;background:linear-gradient(135deg,#0b1722,#0e2533);border:1px solid #97c7c457;border-radius:15px;box-shadow:0 0 0 4px #0a142157,0 12px 28px #08142665;}
+.desk-board::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:.11;background:repeating-linear-gradient(0deg,transparent 0px,transparent 3px,#93e8cc 4px,transparent 5px);}
+.desk-board-top{display:flex;gap:8px;align-items:center;position:relative;z-index:1;font-size:10px;letter-spacing:.18em;font-weight:700;color:#9bc7c5;margin-bottom:8px;}
+.desk-board-led{width:8px;height:8px;border-radius:50%;background:#95f4ca;box-shadow:0 0 8px #9cf5c9;}
+.desk-board-live{margin-left:auto;color:#7ba9a7;letter-spacing:.11em;}
+#petDesk #deskBoardClear{min-height:26px;padding:2px 8px;font-size:15px;border:0;background:transparent;color:#acc9ce;}
+.desk-board-text{position:relative;z-index:1;max-height:clamp(90px,18vh,185px);overflow-y:auto;white-space:pre-wrap;font-size:clamp(17px,2.1vw,31px);line-height:1.4;font-weight:650;letter-spacing:-.035em;color:#defce9;overflow-wrap:anywhere;scrollbar-color:#567c86 transparent;}
+.desk-board-actions{font-size:12px;color:#f9d5a1;margin-top:8px;}
+.desk-talk{display:flex;align-items:center;gap:8px;min-width:0;}
+#deskTalkInput{min-width:0;flex:1;min-height:44px;background:#101c30aa;border:1px solid #ffffff30;color:var(--desk-text);border-radius:11px;font:inherit;font-size:16px;padding:8px 12px;outline:none;}
+#deskTalkInput:focus{border-color:#86a9ff;}
+#deskTalkInput::placeholder{color:#a7b8d0;}
+#petDesk .desk-talk button{white-space:nowrap;}
+#petDesk .desk-talk #deskVoice[aria-pressed=true]{background:#af4d51;border-color:#ffc5cb;}
+.desk-talk-status{min-height:1.4em;font-size:12px;color:#aec2da;overflow-wrap:anywhere;}
+#petDesk .desk-bottom{padding-top:10px;}
+@media (orientation:portrait),(max-width:700px){
+ #petDesk{padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));}
+ #petDesk .desk-center{grid-template-columns:1fr;align-content:center;gap:12px;}
+ #petDesk .desk-info{display:grid;grid-template-columns:1fr 1fr;align-items:center;text-align:left;column-gap:10px;}
+ .desk-kicker{grid-column:1/-1;margin-bottom:0}
+ #petDesk .desk-clock{font-size:clamp(32px,10vw,72px);grid-column:1;grid-row:2/4;}
+ #petDesk .desk-date{grid-column:1;font-size:13px;margin:1px 0 5px;}
+ #petDesk .desk-state{grid-column:2;grid-row:2;font-size:12px;}
+ #petDesk .desk-name{grid-column:2;grid-row:3/5;font-size:clamp(18px,4.7vw,30px);}
+ #petDesk .desk-message{grid-column:1/-1;font-size:15px;margin:0;max-width:100%;}
+ #petDesk .desk-detail{grid-column:1/-1;font-size:11px;}
+ #petDesk .desk-alert{grid-column:1/-1;min-height:0;margin:0;font-size:11px;}
+ #petDesk .desk-stage{max-height:35vh;max-width:100%;aspect-ratio:900/520;}
+ .desk-board{padding:8px 12px 12px;}
+ .desk-board-text{max-height:16vh;font-size:clamp(16px,4.5vw,24px);}
+ .desk-talk{gap:5px;}
+ #deskTalkInput{min-height:40px;padding:7px 9px;}
+ .desk-talk-status{font-size:11px;}
+}
+@media(max-height:600px) and (orientation:landscape){
+ #petDesk{padding:10px 18px;gap:6px;}
+ #petDesk .desk-center{gap:18px;grid-template-columns:minmax(160px,.55fr) minmax(0,1.45fr);}
+ #petDesk .desk-clock{font-size:clamp(36px,7vw,78px);}
+ #petDesk .desk-date{margin:4px 0 11px;}
+ #petDesk .desk-stage{max-height:36vh;}
+ .desk-board{padding:7px 11px 9px;}
+ .desk-board-top{margin-bottom:4px;}
+ .desk-board-text{font-size:clamp(15px,2vw,23px);max-height:14vh;}
+ .desk-home{gap:5px;}
+}
+
+#petDesk .desk-stage{width:min(100%,83.08vh);}
+@media (orientation:portrait),(max-width:700px){#petDesk .desk-stage{width:min(100%,60.57vh);}}
+@media(max-height:600px) and (orientation:landscape){#petDesk .desk-stage{width:min(100%,62.31vh);}}

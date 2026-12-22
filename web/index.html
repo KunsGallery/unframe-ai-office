@@ -656,9 +656,15 @@
  <div class="desk-top"><div><div class="desk-brand">UNFRAME LOG / DESK PET</div><div class="desk-label">작업하는 동안, 곁에서.</div></div><div class="desk-controls">
  <button id="deskDetails" aria-pressed="false">상세 정보</button><button id="deskWake" aria-pressed="false">화면 켜두기</button><button id="deskFullscreen">전체화면</button><button id="deskExit" aria-label="펫 전체화면 닫기">닫기</button>
  </div></div>
- <div class="desk-center"><div class="desk-info"><div id="deskClock" class="desk-clock">00:00</div><div id="deskDate" class="desk-date"></div><div id="deskState" class="desk-state"></div><div id="deskName" class="desk-name"></div><div id="deskSay" class="desk-message"></div><div id="deskDetail" class="desk-detail"></div><div id="deskAlert" class="desk-alert" role="status" aria-live="polite"></div></div>
- <div class="desk-stage"><canvas id="deskPetCanvas" role="button" tabindex="0" aria-label="펫 쓰다듬기 또는 환기 알림 완료"></canvas></div></div>
- <div class="desk-bottom"><div class="desk-focus"><strong id="deskTimer">25:00</strong><button id="deskTimerBtn">집중 시작</button><button id="deskTimerReset">초기화</button></div><div class="desk-actions"><button id="deskWater">💧 물 한 잔</button><button id="deskChat">💬 채팅</button><button id="deskVoice" class="desk-primary">🎙 음성 대화</button></div><div class="desk-hint">Safari 공유 메뉴 → 홈 화면에 추가하면 주소창 없이 사용할 수 있어요.</div></div>
+ <div class="desk-center"><div class="desk-info"><div class="desk-kicker">TODAY AT HOME</div><div id="deskClock" class="desk-clock">00:00</div><div id="deskDate" class="desk-date"></div><div id="deskState" class="desk-state"></div><div id="deskName" class="desk-name"></div><div id="deskSay" class="desk-message"></div><div id="deskDetail" class="desk-detail"></div><div id="deskAlert" class="desk-alert" role="status" aria-live="polite"></div></div>
+ <div class="desk-home">
+   <div class="desk-board" aria-label="펫 전광판"><div class="desk-board-top"><span class="desk-board-led"></span><span id="deskBoardLabel">PET MESSAGE</span><span class="desk-board-live">● LIVE</span><button id="deskBoardClear" type="button" aria-label="전광판 지우기">×</button></div>
+     <div id="deskBoardText" class="desk-board-text" role="status" aria-live="polite">오늘도 함께해요.</div><div id="deskBoardActions" class="desk-board-actions" hidden></div></div>
+   <div class="desk-stage"><img class="desk-house-art" src="assets/desk-pet-house-v1.svg" alt="" draggable="false"><canvas id="deskPetCanvas" role="button" tabindex="0" aria-label="펫 쓰다듬기 또는 환기 알림 완료"></canvas><span class="desk-house-label">HOME NO. 01 · UNFRAME</span></div>
+   <form id="deskTalkForm" class="desk-talk" autocomplete="off"><button id="deskVoice" type="button" class="desk-primary" aria-pressed="false" aria-label="말하기">🎙 말하기</button><input id="deskTalkInput" type="text" maxlength="1000" placeholder="펫에게 한마디…" aria-label="펫에게 한마디"><button id="deskSend" type="submit" aria-label="보내기">↑</button><button id="deskDictation" type="button" aria-label="키보드 받아쓰기">⌨</button></form>
+   <div class="desk-talk-status" id="deskTalkStatus" role="status">말로 또는 글로 이야기해요. 답변은 전광판에 보여요.</div>
+ </div></div>
+ <div class="desk-bottom"><div class="desk-focus"><strong id="deskTimer">25:00</strong><button id="deskTimerBtn">집중 시작</button><button id="deskTimerReset">초기화</button></div><div class="desk-actions"><button id="deskWater">💧 물 한 잔</button><button id="deskChat">💬 대화 내역</button></div><div class="desk-hint">Safari 공유 메뉴 → 홈 화면에 추가하면 주소창 없이 사용할 수 있어요.</div></div>
 </section>
 <script type="module" src="app.js"></script>
 </body>

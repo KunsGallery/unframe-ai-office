@@ -1256,7 +1256,7 @@ function openDeskPet() {
       toast('💧 잘했어요! 오늘 ' + counts.water + '잔째');
     },
     onChat: () => petUi?.openChat(),
-    onVoice: () => petUi?.openChat({voice:true}),
+    onAsk: text => petUi?.askDesk(text),
     onExit: () => { petUi?.closeChat(); showTab(currentTab); },
     isDemo: () => DEMO,
   });
