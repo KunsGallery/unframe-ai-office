@@ -192,3 +192,8 @@ body.pet-desk-open #tabbar{display:none!important;}
 
 /* Smaller screens should scroll the rows instead of letting the home cover the timer. */
 @media(max-width:600px),(max-height:520px){#petDesk{grid-template-rows:auto auto auto;align-content:start;overflow-y:auto;gap:14px;}#petDesk .desk-center{margin:0 auto;align-content:start;min-height:auto;}#petDesk .desk-bottom{position:relative;z-index:2;margin-top:8px;}}
+
+/* Emotion display and clearly visible microphone status. */
+.desk-feeling{margin-top:5px;display:flex;align-items:center;gap:5px;flex-wrap:wrap;font-size:11px;color:#d7f6db}.desk-feeling small{font-size:10px;color:#adc4da}
+.desk-listen{display:flex;align-items:center;flex-wrap:wrap;gap:5px 10px;min-width:0}.desk-listen #deskAlwaysListen{min-height:30px;font-size:11px;padding:5px 8px;white-space:nowrap}.desk-listen #deskListenStatus{font-size:11px;flex:1;min-width:100px;color:#bdd0e8}.desk-listen #deskListenHelp{flex:0 0 100%;font-size:10px;line-height:1.4;color:#b6c9df}.desk-listen #deskAlwaysListen[data-listen=listening]{background:#af4d51;border-color:#ffc5cb;color:#fff}.desk-listen #deskAlwaysListen[data-listen=connecting],.desk-listen #deskAlwaysListen[data-listen=paused]{background:#654c3b;border-color:#f3d3a0}.desk-listen #deskAlwaysListen[data-listen=listening]+#deskListenStatus{color:#ffd0d5}.desk-listen #deskAlwaysListen:focus-visible{outline:2px solid #ffd6b0;outline-offset:2px}
+@media(orientation:portrait),(max-width:700px){.desk-feeling{grid-column:1/-1;margin:0}.desk-listen{gap:4px 7px}.desk-listen #deskListenHelp{font-size:9px}.desk-listen #deskListenStatus{font-size:10px}}
