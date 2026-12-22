@@ -361,7 +361,7 @@ async function boot() {
 
   let started = false;
   store.onAuth(async user => {
-    if (!user) { deskPet?.hide(); me = null; showGate(); return; }
+    if (!user) { petUi?.closeChat(); deskPet?.hide(); me = null; showGate(); return; }
     const m = user.demoMember || await memberForEmail(user.email);
     if (!m || !user.verified) {
       showGate(`${user.email} 계정은 사무실 멤버가 아니에요. 관리자에게 추가를 요청하세요.`);
@@ -1256,7 +1256,8 @@ function openDeskPet() {
       toast('💧 잘했어요! 오늘 ' + counts.water + '잔째');
     },
     onChat: () => petUi?.openChat(),
-    onExit: () => showTab(currentTab),
+    onVoice: () => petUi?.openChat({voice:true}),
+    onExit: () => { petUi?.closeChat(); showTab(currentTab); },
     isDemo: () => DEMO,
   });
   deskPet.show();
@@ -1437,9 +1438,10 @@ function startLog() {
   const petHooks = { moodOf: (id, d) => (petUi ? petUi.moodFor(id, d) : null), moodEmoji, moods: () => (petUi ? petUi.moods() : []),
     cheered: (to, tid) => (petUi ? petUi.cheered(to, tid) : false), petLevel: id => (petUi ? petUi.levelOf(id) : 1), afterAchieve: () => petUi && petUi.renderAchExtra() };
   logUi = initLog({ store: logStore, me, members: MEMBERS, avatar, toast, toastAction, saveSeen, go: showTab, ...petHooks, afterToday: () => petUi && petUi.renderSlot() });
+  const petOwnerId = me.id;
   petUi = initPet({ work, me, toast, petNow: slot => store.petNow(slot), changed: () => { if (currentTab === 'today') logUi.show('today'); calUi && calUi.refresh(); },
     petInfo: m => { const l = look(m); return { kind: l.pet, ko: PET_KO[l.pet] || '비서', name: PET_KO[l.pet] ? petNameOf(m, l) : `${m.name}의 비서`, img: PET_KO[l.pet] ? office.petPreview(l.pet) : '' }; },
-    petChat: p => store.petChat(p), logs: logUi, logStore, nameOf,
+    petChat: p => store.petChat(p), isActive: () => me?.id === petOwnerId, logs: logUi, logStore, nameOf,
     events: () => (calUi ? calUi.events() : []), tasks: () => boardItems,
     addTask: (text, due) => store.addBoard(text, me.id, due),
     petApi: b => store.petApi(b), refreshToken: () => store.refreshToken(), achCount: () => logUi.achCount(),

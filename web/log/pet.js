@@ -2,6 +2,7 @@
 // 오늘의 한 줄, 펫 비서 설정, 펫과 대화, 성취 탭의 편지함·내 패턴 찾기
 import { dayKey, addDays, statsFor, fmtAmount, fmtDate, goalOf, parseDay } from './model.js';
 import { dailyLine } from './daily.js';
+import { createPetVoice } from '../pet-voice.js';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -200,7 +201,7 @@ export function initPet(ctx) {
   const chatKey = () => 'unframe-petchat-' + me.id + '-' + dayKey();
   const loadChat = () => { try { return JSON.parse(localStorage.getItem(chatKey())) || []; } catch { return []; } };
   const saveChat = list => { try { localStorage.setItem(chatKey(), JSON.stringify(list.slice(-40))); } catch {} };
-  let chat = [], sending = false, cdlg = null;
+  let chat = [], sending = false, cdlg = null, voice = null;
   const SUGGEST = ['오늘 뭐부터 하면 좋을까?', '운동 30분 했어', '이번 주 일정 알려줘', '요즘 내 습관 어때?', '내일 오후 3시 미팅 넣어줘'];
   const ACT_LABEL = { log: '기록', event: '일정', task: '할 일', mood: '기분' };
   function actText(a) {
@@ -236,15 +237,18 @@ export function initPet(ctx) {
     $('petChatSug').innerHTML = chat.length > 1 ? '' : SUGGEST.map(x => `<button type="button" data-sug="${esc(x)}">${esc(x)}</button>`).join('');
     box.scrollTop = box.scrollHeight;
   }
-  function openChat() {
-    chat = loadChat();
+  function openChat(options = {}) {
+    if (cdlg?.open || !ctx.isActive()) return;
+    voice?.dispose(); voice = null;
+    if (!sending) chat = loadChat();
     const p = petInfo(me);
     if (!cdlg) {
       cdlg = document.createElement('dialog'); cdlg.className = 'pc-dlg'; cdlg.id = 'petChat'; document.body.appendChild(cdlg);
+      cdlg.addEventListener('close', () => { if (!cdlg.open) { voice?.dispose(); voice = null; } });
       cdlg.addEventListener('click', async e => {
         if (e.target.closest('[data-close]')) return cdlg.close();
-        if (e.target.closest('[data-clear]')) { chat = []; saveChat(chat); return renderChat(); }
-        const sg = e.target.closest('[data-sug]'); if (sg) return send(sg.dataset.sug);
+        if (e.target.closest('[data-clear]')) { if(sending)return; voice?.prepareManual(); chat = []; saveChat(chat); return renderChat(); }
+        const sg = e.target.closest('[data-sug]'); if (sg) { voice?.prepareManual(); return send(sg.dataset.sug); }
         const ab = e.target.closest('[data-act]'); if (!ab || ab.disabled) return;
         const [i, j] = ab.dataset.act.split(':').map(Number), a = chat[i] && chat[i].actions[j];
         if (!a || a.done) return;
@@ -252,17 +256,24 @@ export function initPet(ctx) {
         try { await applyAction(a); a.done = true; saveChat(chat); renderChat(); toast(`✓ ${actText(a)}`); }
         catch (err) { ab.disabled = false; toast('적용하지 못했어요 (' + (err.code || err.message) + ')'); }
       });
-      cdlg.addEventListener('submit', e => { e.preventDefault(); const t = $('petChatIn'); const v = t.value.trim(); if (v) { t.value = ''; send(v); } });
+      cdlg.addEventListener('submit', e => { e.preventDefault(); const t = $('petChatIn'); const v = t.value.trim(); if (v && !sending) { voice?.prepareManual(); t.value = ''; send(v); } });
       cdlg.addEventListener('keydown', e => { if (e.target.id === 'petChatIn' && e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); cdlg.querySelector('form').requestSubmit(); } });
     }
     cdlg.innerHTML = `<div class="pc-head">${p.img ? `<img alt="" src="${p.img}">` : '<span>🐾</span>'}<div><b>${esc(p.name)}</b><small>✦ AI 비서 · 오늘 대화는 이 기기에만 저장돼요</small></div>
         <button type="button" class="pc-x" data-clear title="대화 지우기">지우기</button><button type="button" class="pc-x" data-close aria-label="닫기">✕</button></div>
       <div class="pc-log" id="petChatLog" aria-live="polite"></div>
       <div class="pc-sug" id="petChatSug"></div>
+      <section class="pc-voice" aria-label="음성 대화">
+        <div class="pc-voice-top"><button type="button" id="pcMic" aria-pressed="false">🎙 말하기</button><label class="pc-voice-toggle"><input type="checkbox" id="pcAutoVoice" ${options.voice ? 'checked' : ''}> 음성 답변</label><button type="button" id="pcReplay">🔊 답변 듣기</button></div>
+        <div class="pc-voice-choices"><label>목소리<select id="pcVoiceChoice"></select></label><label>말투<select id="pcVoiceStyle"></select></label><button type="button" id="pcVoiceSample">미리 듣기</button></div>
+        <p id="pcVoiceStatus" role="status">마이크로 말하면 텍스트로 전송돼요. 기기의 음성 인식·읽기 기능을 사용해요.</p>
+      </section>
       <form class="pc-form"><textarea id="petChatIn" rows="1" maxlength="1000" placeholder="${esc(p.name)}에게 말하기…" aria-label="메시지"></textarea><button type="submit" aria-label="보내기">↑</button></form>`;
     cdlg.showModal();
     renderChat();
-    setTimeout(() => $('petChatIn')?.focus(), 50);
+    voice = createPetVoice({dialog:cdlg,onSend:send,isBusy:()=>sending,lastReply:()=>chat.filter(m=>m.role==='assistant').at(-1)?.content||''});
+    if (options.voice) voice.start();
+    else setTimeout(() => { if(cdlg?.open) $('petChatIn')?.focus(); }, 50);
   }
   /** 펫에게 보낼 내 자료: 오늘 습관 진행, 앞으로 7일 일정, 남은 할 일, 기분 (내 화면에 이미 있는 것만) */
   function chatContext() {
@@ -283,7 +294,7 @@ export function initPet(ctx) {
       moodToday: m && m.score ? MOODS[m.score][1] : '', lunchToday: (m && m.lunch) || '' };
   }
   async function send(text) {
-    if (sending) return;
+    if (sending || !ctx.isActive()) return;
     chat.push({ role: 'user', content: text });
     sending = true; renderChat();
     try {
@@ -293,7 +304,7 @@ export function initPet(ctx) {
     } catch (err) {
       chat.push({ role: 'assistant', content: `앗, 지금은 대답하기 어려워요 (${err.message}). 조금 뒤에 다시 말 걸어 주세요.`, actions: [] });
     }
-    sending = false; saveChat(chat); renderChat();
+    sending = false; if (!ctx.isActive()) { chat = []; return; } saveChat(chat); renderChat(); voice?.reply(chat.at(-1)?.content);
   }
 
   // ==================================================================
@@ -387,7 +398,7 @@ export function initPet(ctx) {
   return {
     levelOf, growth, cheered, renderAchExtra,
     openLetters() { setTimeout(() => $('lgLetters')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 250); },
-    renderSlot, moodFor, openSettings, openChat,
+    renderSlot, moodFor, openSettings, openChat, closeChat(){voice?.dispose();voice=null;if(cdlg?.open)cdlg.close();},
     moods: () => moods,
     focus(kind) {
       const el = $('lgPetSlot'); if (!el) return;

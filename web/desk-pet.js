@@ -3,7 +3,7 @@ const fallback = { idle:'오늘도 함께해요.',work:'집중해서 일하는 �
 const labels = {idle:'휴식 / 대기',work:'작업 중',wait:'승인 기다리는 중',done:'작업 완료',remind:'환기 시간'};
 export const deskMessage = (state, details) => state.mood === 'remind' ? state.say || fallback.remind : details && state.say ? state.say : fallback[state.mood] || fallback.idle;
 export const formatFocus = (milliseconds) => { const seconds=Math.max(0,Math.ceil(milliseconds/1000));return String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0'); };
-export function createDeskPet({ root, getState, getSheet, onCare, onWater, onChat, onExit, isDemo }) {
+export function createDeskPet({ root, getState, getSheet, onCare, onWater, onChat, onVoice, onExit, isDemo }) {
   const $ = id => root.querySelector('#'+id), canvas=$('deskPetCanvas'), g=canvas.getContext('2d');
   const reduce=matchMedia('(prefers-reduced-motion: reduce)');
   let frame=0,interval=0,open=false,wake=null,wanted=false,fullOwned=false,touchUntil=0,previousFocus=null, priorInert=[], lastPaint=0,oldMood='',glowUntil=0;
@@ -18,13 +18,16 @@ export function createDeskPet({ root, getState, getSheet, onCare, onWater, onCha
     const sheet=getSheet(st.kind);resize();const W=canvas.width,H=canvas.height;if(!sheet||!W||!H)return;
     g.clearRect(0,0,W,H);g.imageSmoothingEnabled=false;
     const move=st.mood==='work'&&!reduce.matches, jumping=(st.mood==='wait'||st.mood==='remind')&&!reduce.matches;
-    const S=Math.max(1,Math.floor(Math.min(W/28,H/30)));const base=H*.75, x=W*.5+(move?Math.sin(t/2100)*W*.21:0);
+    const S=Math.max(1,Math.floor(Math.min(W/(move?42:29),H/43)));const base=H*.82, travel=Math.min(W*.21,Math.max(0,W*.5-17*S)), x=W*.5+(move?Math.sin(t/2100)*travel:0);
     const hop=reduce.matches?0:jumping?Math.abs(Math.sin(t/210))*2.4*S:touchUntil>t?Math.sin((touchUntil-t)/800*Math.PI)*2.8*S:0;
     g.fillStyle='rgba(0,0,0,.24)';g.beginPath();g.ellipse(x,base,7*S,1.6*S,0,0,Math.PI*2);g.fill();
     const f=reduce.matches?0:Math.floor(t/(move?150:300))%3;
     if(move){g.save();g.translate(x,base);if(Math.cos(t/2100)<0)g.scale(-1,1);g.drawImage(sheet,32*f,64,32,32,-16*S,-32*S+S-hop,32*S,32*S);g.restore();}
     else g.drawImage(sheet,(3+f)*16,0,16,32,x-8*S,base-32*S+S-hop,16*S,32*S);
-    if(touchUntil>t||glowUntil>t){g.fillStyle='#ffb4c3';g.font=(5*S)+'px sans-serif';g.fillText('♥',x+5*S,base-18*S-hop);}
+    if(touchUntil>t||glowUntil>t){
+      const unit=Math.max(1,Math.floor(S*.85)), hx=Math.max(unit,Math.min(W-8*unit,x+7*S)), hy=Math.max(unit,Math.min(H-7*unit,base-24*S-hop));
+      const pixels=['0110110','1111111','1111111','0111110','0011100','0001000'];g.fillStyle='#ffb4c3';pixels.forEach((row,iy)=>[...row].forEach((v,ix)=>{if(v==='1')g.fillRect(hx+ix*unit,hy+iy*unit,unit,unit);}));
+    }
   };
   const update=()=>{
     const s=getState();if(!s){$('deskState').textContent='로그인이 필요해요';return;}
@@ -46,6 +49,7 @@ export function createDeskPet({ root, getState, getSheet, onCare, onWater, onCha
   $('deskFullscreen').onclick=async()=>{if(document.fullscreenElement){await document.exitFullscreen?.();fullOwned=false;return;}if(!document.documentElement.requestFullscreen){notify('Safari의 공유 메뉴에서 홈 화면에 추가하면 주소창 없이 사용할 수 있어요.');return;}try{await document.documentElement.requestFullscreen();fullOwned=true;}catch{notify('전체화면을 사용할 수 없어요. 홈 화면에 추가해 주세요.');}};
   $('deskExit').onclick=onExit;
   $('deskChat').onclick=onChat;
+  $('deskVoice').onclick=onVoice;
   $('deskWater').onclick=()=>{onWater();notify('물 한 잔 기록했어요!');touchUntil=performance.now()+800;update();};
   $('deskDetails').onclick=()=>{const b=$('deskDetails');b.setAttribute('aria-pressed',String(b.getAttribute('aria-pressed')!=='true'));update();};
   $('deskTimerBtn').onclick=()=>{if(running){remain=Math.max(0,deadline-Date.now());running=false;}else{if(!remain)remain=25*60000;deadline=Date.now()+remain;running=true;}update();};
@@ -54,8 +58,8 @@ export function createDeskPet({ root, getState, getSheet, onCare, onWater, onCha
   canvas.addEventListener('click',tap);canvas.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tap();}});
   const key=e=>{if(e.key==='Escape'&&!document.querySelector('dialog[open]')&&open){e.preventDefault();onExit();}};
   return {
-    show(){if(open)return;open=true;previousFocus=document.activeElement;priorInert=[...document.querySelectorAll('header.topbar,.pane')].map(n=>[n,n.inert]);priorInert.forEach(([n])=>n.inert=true);root.hidden=false;document.body.classList.add('pet-desk-open');$('deskDetails').setAttribute('aria-pressed','false');document.addEventListener('visibilitychange',visible);document.addEventListener('keydown',key);resize();update();frame=requestAnimationFrame(paint);interval=setInterval(update,500);$('deskExit').focus({preventScroll:true});},
-    hide(){if(!open)return;open=false;clearTimeout(alertTimer);$('deskAlert').textContent='';cancelAnimationFrame(frame);clearInterval(interval);root.hidden=true;document.body.classList.remove('pet-desk-open');priorInert.forEach(([n,b])=>n.inert=b);priorInert=[];document.removeEventListener('visibilitychange',visible);document.removeEventListener('keydown',key);wanted=false;$('deskWake').setAttribute('aria-pressed','false');release();if(fullOwned&&document.fullscreenElement){document.exitFullscreen?.().catch(()=>{});}fullOwned=false;if(previousFocus?.isConnected)previousFocus.focus({preventScroll:true});},
+    show(){if(open)return;open=true;previousFocus=document.activeElement;priorInert=[...document.querySelectorAll('header.topbar,.pane')].map(n=>[n,n.inert]);priorInert.forEach(([n])=>n.inert=true);root.hidden=false;document.body.classList.add('pet-desk-open');document.documentElement.classList.add('pet-desk-open');$('deskDetails').setAttribute('aria-pressed','false');document.addEventListener('visibilitychange',visible);document.addEventListener('keydown',key);resize();update();frame=requestAnimationFrame(paint);interval=setInterval(update,500);$('deskExit').focus({preventScroll:true});},
+    hide(){if(!open)return;open=false;clearTimeout(alertTimer);$('deskAlert').textContent='';cancelAnimationFrame(frame);clearInterval(interval);root.hidden=true;document.body.classList.remove('pet-desk-open');document.documentElement.classList.remove('pet-desk-open');priorInert.forEach(([n,b])=>n.inert=b);priorInert=[];document.removeEventListener('visibilitychange',visible);document.removeEventListener('keydown',key);wanted=false;$('deskWake').setAttribute('aria-pressed','false');release();if(fullOwned&&document.fullscreenElement){document.exitFullscreen?.().catch(()=>{});}fullOwned=false;if(previousFocus?.isConnected)previousFocus.focus({preventScroll:true});},
     isOpen:()=>open
   };
 }
