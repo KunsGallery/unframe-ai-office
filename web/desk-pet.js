@@ -18,13 +18,16 @@ export function createDeskPet({ root, getState, getSheet, onCare, onWater, onCha
     const sheet=getSheet(st.kind);resize();const W=canvas.width,H=canvas.height;if(!sheet||!W||!H)return;
     g.clearRect(0,0,W,H);g.imageSmoothingEnabled=false;
     const move=st.mood==='work'&&!reduce.matches, jumping=(st.mood==='wait'||st.mood==='remind')&&!reduce.matches;
-    const S=Math.max(1,Math.floor(Math.min(W/28,H/30)));const base=H*.75, x=W*.5+(move?Math.sin(t/2100)*W*.21:0);
+    const S=Math.max(1,Math.floor(Math.min(W/(move?42:29),H/43)));const base=H*.82, travel=Math.min(W*.21,Math.max(0,W*.5-17*S)), x=W*.5+(move?Math.sin(t/2100)*travel:0);
     const hop=reduce.matches?0:jumping?Math.abs(Math.sin(t/210))*2.4*S:touchUntil>t?Math.sin((touchUntil-t)/800*Math.PI)*2.8*S:0;
     g.fillStyle='rgba(0,0,0,.24)';g.beginPath();g.ellipse(x,base,7*S,1.6*S,0,0,Math.PI*2);g.fill();
     const f=reduce.matches?0:Math.floor(t/(move?150:300))%3;
     if(move){g.save();g.translate(x,base);if(Math.cos(t/2100)<0)g.scale(-1,1);g.drawImage(sheet,32*f,64,32,32,-16*S,-32*S+S-hop,32*S,32*S);g.restore();}
     else g.drawImage(sheet,(3+f)*16,0,16,32,x-8*S,base-32*S+S-hop,16*S,32*S);
-    if(touchUntil>t||glowUntil>t){g.fillStyle='#ffb4c3';g.font=(5*S)+'px sans-serif';g.fillText('♥',x+5*S,base-18*S-hop);}
+    if(touchUntil>t||glowUntil>t){
+      const unit=Math.max(1,Math.floor(S*.85)), hx=Math.max(unit,Math.min(W-8*unit,x+7*S)), hy=Math.max(unit,Math.min(H-7*unit,base-24*S-hop));
+      const pixels=['0110110','1111111','1111111','0111110','0011100','0001000'];g.fillStyle='#ffb4c3';pixels.forEach((row,iy)=>[...row].forEach((v,ix)=>{if(v==='1')g.fillRect(hx+ix*unit,hy+iy*unit,unit,unit);}));
+    }
   };
   const update=()=>{
     const s=getState();if(!s){$('deskState').textContent='로그인이 필요해요';return;}
