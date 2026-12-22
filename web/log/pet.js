@@ -266,13 +266,15 @@ export function initPet(ctx) {
       <section class="pc-voice" aria-label="음성 대화">
         <div class="pc-voice-top"><button type="button" id="pcMic" aria-pressed="false">🎙 말하기</button><label class="pc-voice-toggle"><input type="checkbox" id="pcAutoVoice" ${options.voice ? 'checked' : ''}> 음성 답변</label><button type="button" id="pcReplay">🔊 답변 듣기</button></div>
         <div class="pc-voice-choices"><label>목소리<select id="pcVoiceChoice"></select></label><label>말투<select id="pcVoiceStyle"></select></label><button type="button" id="pcVoiceSample">미리 듣기</button></div>
-        <p id="pcVoiceStatus" role="status">마이크로 말하면 텍스트로 전송돼요. 기기의 음성 인식·읽기 기능을 사용해요.</p>
+        <div class="pc-voice-alternatives"><button type="button" id="pcRecord" disabled>서버 마이크 확인 중</button><button type="button" id="pcDictation">키보드 받아쓰기</button></div>
+        <small id="pcServerInfo">서버 마이크는 녹음이 ElevenLabs로 전송되고 계정 크레딧을 사용해요.</small>
+        <p id="pcVoiceStatus" role="status">마이크로 말하면 텍스트로 전송돼요. 기기 음성인식이 안 되면 받아쓰기를 이용해 주세요.</p>
       </section>
       <form class="pc-form"><textarea id="petChatIn" rows="1" maxlength="1000" placeholder="${esc(p.name)}에게 말하기…" aria-label="메시지"></textarea><button type="submit" aria-label="보내기">↑</button></form>`;
     cdlg.showModal();
     renderChat();
-    voice = createPetVoice({dialog:cdlg,onSend:send,isBusy:()=>sending,lastReply:()=>chat.filter(m=>m.role==='assistant').at(-1)?.content||''});
-    if (options.voice) voice.start();
+    voice = createPetVoice({dialog:cdlg,onSend:send,isBusy:()=>sending,transcribe:ctx.petTranscribe,lastReply:()=>chat.filter(m=>m.role==='assistant').at(-1)?.content||''});
+    if (options.voice) $('pcMic')?.focus({preventScroll:true});
     else setTimeout(() => { if(cdlg?.open) $('petChatIn')?.focus(); }, 50);
   }
   /** 펫에게 보낼 내 자료: 오늘 습관 진행, 앞으로 7일 일정, 남은 할 일, 기분 (내 화면에 이미 있는 것만) */

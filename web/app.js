@@ -108,6 +108,12 @@ async function firebaseStore() {
       return j;
     },
     refreshToken: () => auth.currentUser.refreshToken,
+    petTranscribe: async (audio,signal) => {
+      const headers={Authorization:'Bearer '+await auth.currentUser.getIdToken()};
+      if(audio)headers['Content-Type']=audio.type;
+      const r=await fetch('/.netlify/functions/pet-transcribe',{method:audio?'POST':'GET',headers,body:audio||undefined,signal});
+      const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'음성 서버에 연결할 수 없어요');return j;
+    },
     petChat: async p => {
       const res = await fetch('/.netlify/functions/pet-chat', {
         method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + await auth.currentUser.getIdToken() }, body: JSON.stringify(p),
@@ -270,6 +276,7 @@ function demoStore() {
     petApi: async body => (body.action === 'status' ? { connected: true, demo: true } : { ok: true, demo: true }),
     refreshToken: () => 'demo',
     // 데모: 말에 따라 정해진 답 + 제안 (실제로는 Claude가 씀)
+    petTranscribe: async () => ({available:false}),
     petChat: async ({ messages, context, mode, facts }) => {
       await new Promise(r => setTimeout(r, 1100));
       if (mode === 'insight') {
@@ -1441,7 +1448,7 @@ function startLog() {
   const petOwnerId = me.id;
   petUi = initPet({ work, me, toast, petNow: slot => store.petNow(slot), changed: () => { if (currentTab === 'today') logUi.show('today'); calUi && calUi.refresh(); },
     petInfo: m => { const l = look(m); return { kind: l.pet, ko: PET_KO[l.pet] || '비서', name: PET_KO[l.pet] ? petNameOf(m, l) : `${m.name}의 비서`, img: PET_KO[l.pet] ? office.petPreview(l.pet) : '' }; },
-    petChat: p => store.petChat(p), isActive: () => me?.id === petOwnerId, logs: logUi, logStore, nameOf,
+    petChat: p => store.petChat(p), petTranscribe:(audio,signal)=>store.petTranscribe(audio,signal), isActive: () => me?.id === petOwnerId, logs: logUi, logStore, nameOf,
     events: () => (calUi ? calUi.events() : []), tasks: () => boardItems,
     addTask: (text, due) => store.addBoard(text, me.id, due),
     petApi: b => store.petApi(b), refreshToken: () => store.refreshToken(), achCount: () => logUi.achCount(),
