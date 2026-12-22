@@ -1,0 +1,63 @@
+/* Projector/tablet desk pet. Inherits the authenticated Office session, not a second app. */
+body.pet-desk-open { overflow: hidden; }
+#petDesk[hidden] { display:none!important; }
+#petDesk {
+  --desk-text:#f6f4ee;--desk-muted:#bac5dd;--desk-accent:#86a9ff;
+  position:fixed;inset:0;z-index:45;display:grid;grid-template-rows:auto minmax(0,1fr) auto;
+  padding: max(20px,env(safe-area-inset-top)) max(28px,env(safe-area-inset-right)) max(20px,env(safe-area-inset-bottom)) max(28px,env(safe-area-inset-left));
+  box-sizing:border-box;color:var(--desk-text);background:#101826;isolation:isolate;
+  background:radial-gradient(ellipse at 50% 35%,#173d72 0,#152945 36%,#101826 80%);
+  font:500 16px/1.45 -apple-system,"Apple SD Gothic Neo",Pretendard,sans-serif;
+  overflow:auto;min-height:0;
+}
+#petDesk[data-mood="wait"]{background:radial-gradient(ellipse at 50% 35%,#654d34,#253040 40%,#101826 80%);}
+#petDesk[data-mood="done"]{background:radial-gradient(ellipse at 50% 35%,#1f5c51,#18363e 38%,#101826 80%);}
+#petDesk .desk-top,.desk-bottom{display:flex;align-items:center;justify-content:space-between;gap:14px;}
+.desk-brand{font-size:12px;letter-spacing:.2em;color:var(--desk-muted);font-weight:700;}
+.desk-label{font-size:14px;margin-top:4px;color:var(--desk-muted);}
+.desk-controls{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;}
+#petDesk button{min-height:44px;border:1px solid #ffffff26;background:#ffffff0c;color:var(--desk-text);border-radius:12px;padding:10px 14px;font:inherit;font-size:14px;cursor:pointer;touch-action:manipulation;}
+#petDesk button:hover,#petDesk button:focus-visible{background:#ffffff20;outline-color:var(--desk-accent);}
+#petDesk button[aria-pressed=true]{border-color:#9cb8ff;background:#004aad80;}
+#petDesk .desk-primary{background:#004aad;border-color:#4d86cf;}
+.desk-center{min-width:0;min-height:0;display:grid;grid-template-columns:minmax(200px,1fr) minmax(200px,1fr);align-items:center;gap:clamp(20px,5vw,92px);max-width:1400px;width:100%;margin:auto;position:relative;}
+.desk-info{text-align:left;z-index:1;}
+.desk-clock{font-size:clamp(48px,8.8vw,134px);line-height:.95;letter-spacing:-.07em;font-weight:500;font-variant-numeric:tabular-nums;}
+.desk-date{font-size:clamp(14px,2vw,23px);color:var(--desk-muted);margin:14px 0 clamp(24px,4vw,50px);}
+.desk-state{display:inline-flex;align-items:center;gap:8px;color:var(--desk-accent);font-size:15px;}
+.desk-state::before{content:'';width:9px;height:9px;border-radius:100%;background:currentColor;box-shadow:0 0 13px currentColor;}
+#petDesk[data-mood=wait] .desk-state{color:#ffd166;}#petDesk[data-mood=done] .desk-state{color:#94ebbb;}
+.desk-name{font-size:clamp(25px,4.2vw,57px);letter-spacing:-.055em;margin:10px 0 8px;overflow-wrap:anywhere;font-weight:650;line-height:1.12;}
+.desk-message{font-size:clamp(17px,2.4vw,29px);color:var(--desk-text);max-width:34ch;line-height:1.5;min-height:2.9em;overflow-wrap:anywhere;}
+.desk-detail{color:var(--desk-muted);font-size:13px;overflow-wrap:anywhere;}
+.desk-stage{position:relative;min-width:0;aspect-ratio:1;max-height:66vh;align-self:center;overflow:hidden;border-radius:50%;background:radial-gradient(ellipse at 50% 58%,#ffffff14,transparent 67%);}
+.desk-stage:before,.desk-stage:after{content:"";position:absolute;pointer-events:none;border:1px solid #a5c1ff16;border-radius:50%;inset:9%;z-index:-1;}
+.desk-stage:after{inset:20%;border-color:#a5c1ff0b;}
+#deskPetCanvas{width:100%;height:100%;display:block;image-rendering:pixelated;cursor:pointer;touch-action:manipulation;}
+.desk-bottom{border-top:1px solid #ffffff19;padding-top:15px;flex-wrap:wrap;}
+.desk-focus{display:flex;align-items:center;gap:10px;font-variant-numeric:tabular-nums;}
+.desk-focus strong{font-size:25px;font-weight:600;min-width:65px;}
+.desk-actions{display:flex;gap:8px;flex-wrap:wrap;}
+.desk-hint{font-size:12px;color:var(--desk-muted);max-width:48ch;}
+@media(max-width:660px),(orientation:portrait){
+ #petDesk{padding: max(14px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));}
+ .desk-center{grid-template-columns:1fr;align-content:center;gap:0;text-align:center;}
+ .desk-info{text-align:center;}
+ .desk-clock{font-size:clamp(42px,13vw,100px);}
+ .desk-date{margin:5px 0 17px;}
+ .desk-name{font-size:clamp(23px,6vw,42px);margin:6px 0;}
+ .desk-message{font-size:clamp(15px,3.9vw,23px);margin:auto;min-height:0;}
+ .desk-stage{max-width:min(100%,50vh);width:100%;justify-self:center;max-height:39vh;aspect-ratio:1.15;}
+ .desk-bottom{justify-content:center;gap:10px;padding-top:9px;}
+ .desk-actions{justify-content:center;}
+ .desk-hint{display:none;}
+ .desk-brand{font-size:10px;}
+ #petDesk button{padding:9px 10px;font-size:12px;}
+ .desk-controls{gap:4px;}
+}
+@media(max-height:520px) and (orientation:landscape){#petDesk{padding:12px 20px;}.desk-clock{font-size:56px;}.desk-date{margin:6px 0 14px;}.desk-message{min-height:0;}.desk-stage{max-height:59vh;}.desk-bottom{padding-top:6px}.desk-hint{display:none;}}
+@media(prefers-reduced-motion:reduce){#petDesk{scroll-behavior:auto;}}
+
+/* Keep underlying Office toasts (which can contain project details) off the desk display. */
+body.pet-desk-open #toast { display:none!important; }
+.desk-alert{color:#a8d9ed;font-size:13px;min-height:1.5em;margin-top:6px;}

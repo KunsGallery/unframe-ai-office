@@ -17,6 +17,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="log/log.css">
+<link rel="stylesheet" href="desk-pet.css">
 <style>
   :root {
     --bg: #17141f; --panel: #221d2c; --panel2: #2b2438; --line: #3a3247; --text: #efe9f7; --muted: #a59bb5;
@@ -375,11 +376,13 @@
     <button class="btn" id="installBtn" hidden>📲 앱 설치</button>
     <button class="btn" id="lookBtn">🎨 꾸미기</button>
     <button class="btn" id="petBtn">🐾 펫 비서</button>
+    <button class="btn" id="deskPetBtn">🖥 펫 전체화면</button>
     <span class="pipwrap">
       <button class="btn" id="pipBtn" title="항상 위에 떠 있는 작은 창 (단축키 P)">📺 작은 창</button>
       <span class="pipmenu" id="pipMenu" hidden>
         <button type="button" id="pipOffice">🏢 사무실 띄우기</button>
         <button type="button" id="pipPet">🐾 내 펫 띄우기</button>
+        <button type="button" id="pipDesk">🖥 펫 전체화면</button>
       </span>
     </span>
     <button class="btn" id="helpBtn" title="도움말 (단축키 ?)">❓ 도움말</button>
@@ -649,6 +652,14 @@
 <div class="toast" id="toast" hidden></div>
 
 <script src="hook/office-state.js"></script>
+<section id="petDesk" role="dialog" aria-modal="true" aria-label="펫 전체화면" hidden>
+ <div class="desk-top"><div><div class="desk-brand">UNFRAME LOG / DESK PET</div><div class="desk-label">작업하는 동안, 곁에서.</div></div><div class="desk-controls">
+ <button id="deskDetails" aria-pressed="false">상세 정보</button><button id="deskWake" aria-pressed="false">화면 켜두기</button><button id="deskFullscreen">전체화면</button><button id="deskExit" aria-label="펫 전체화면 닫기">닫기</button>
+ </div></div>
+ <div class="desk-center"><div class="desk-info"><div id="deskClock" class="desk-clock">00:00</div><div id="deskDate" class="desk-date"></div><div id="deskState" class="desk-state"></div><div id="deskName" class="desk-name"></div><div id="deskSay" class="desk-message"></div><div id="deskDetail" class="desk-detail"></div><div id="deskAlert" class="desk-alert" role="status" aria-live="polite"></div></div>
+ <div class="desk-stage"><canvas id="deskPetCanvas" role="button" tabindex="0" aria-label="펫 쓰다듬기 또는 환기 알림 완료"></canvas></div></div>
+ <div class="desk-bottom"><div class="desk-focus"><strong id="deskTimer">25:00</strong><button id="deskTimerBtn">집중 시작</button><button id="deskTimerReset">초기화</button></div><div class="desk-actions"><button id="deskWater">💧 물 한 잔</button><button id="deskChat" class="desk-primary">💬 내 펫에게 말 걸기</button></div><div class="desk-hint">Safari 공유 메뉴 → 홈 화면에 추가하면 주소창 없이 사용할 수 있어요.</div></div>
+</section>
 <script type="module" src="app.js"></script>
 </body>
 </html>

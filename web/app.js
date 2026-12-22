@@ -3,6 +3,7 @@
 import { MEMBERS } from './members.js';
 import { firebaseConfig } from './firebase-config.js';
 import * as office from './office.js';
+import { createDeskPet } from './desk-pet.js';
 import { initLog } from './log/ui.js';
 import { firebaseLogStore, demoLogStore } from './log/store.js';
 import { firebaseWorkStore, demoWorkStore } from './log/workstore.js';
@@ -360,7 +361,7 @@ async function boot() {
 
   let started = false;
   store.onAuth(async user => {
-    if (!user) { me = null; showGate(); return; }
+    if (!user) { deskPet?.hide(); me = null; showGate(); return; }
     const m = user.demoMember || await memberForEmail(user.email);
     if (!m || !user.verified) {
       showGate(`${user.email} 계정은 사무실 멤버가 아니에요. 관리자에게 추가를 요청하세요.`);
@@ -372,6 +373,7 @@ async function boot() {
     $('gate').hidden = true;
     $('me').innerHTML = `<img alt="" src="${avatar(m)}"><span>${esc(m.name)} <small>${esc(m.title || '')}</small></span>`;
     if (!started) { started = true; startLog(); startOffice(); }
+    else if (location.hash === '#pet') showTab('pet', { push: false });
   });
 }
 function loginError(e) {
@@ -1216,6 +1218,7 @@ $('pipBtn').onclick = () => {
 };
 $('pipOffice').onclick = () => { $('pipMenu').hidden = true; openPip().catch(err => toast('작은 창을 열지 못했어요: ' + err.message)); };
 $('pipPet').onclick = () => { $('pipMenu').hidden = true; openPetPip().catch(err => toast('펫 창을 열지 못했어요: ' + err.message)); };
+$('pipDesk').onclick = $('deskPetBtn').onclick = () => { $('pipMenu').hidden = true; $('tools').hidden = true; $('moreBtn').setAttribute('aria-expanded','false'); showTab('pet'); };
 document.addEventListener('click', e => { if (!e.target.closest('#pipBtn, #pipMenu')) $('pipMenu').hidden = true; });
 
 // 🐾 펫 작은 창: 내 펫이 크게, 내 Claude 상태를 말풍선으로 알려주고 환기 알림도 챙겨준다
@@ -1238,6 +1241,26 @@ function petState() {
   return { kind: PET_KO[l.pet] ? l.pet : 'collie', name: petNameOf(me, l), mood, line, say };
 }
 const petTap = () => { if (activeCare) careDone(); };
+let deskPet = null;
+function openDeskPet() {
+  if (!me) return;
+  if (!deskPet) deskPet = createDeskPet({
+    root: $('petDesk'),
+    getState: () => me ? { ...petState(), connection: $('conn').classList.contains('on') } : null,
+    getSheet: kind => office.petSheet(kind),
+    onCare: petTap,
+    onWater: () => {
+      if (activeCare === 'water') { careDone(); return; }
+      const counts = loadJSON(careKey(), {}); counts.water = (counts.water || 0) + 1;
+      saveJSON(careKey(), counts); careLast.water = Date.now();
+      toast('💧 잘했어요! 오늘 ' + counts.water + '잔째');
+    },
+    onChat: () => petUi?.openChat(),
+    onExit: () => showTab(currentTab),
+    isDemo: () => DEMO,
+  });
+  deskPet.show();
+}
 
 // ======================================================================
 //  💧 환기 알림 (이 기기에만 저장): 물 · 스트레칭 · 눈 쉬기
@@ -1312,7 +1335,7 @@ async function openPetPip() {
 $('helpBtn').onclick = () => $('helpDlg').showModal();
 $('helpClose').onclick = () => $('helpDlg').close();
 document.addEventListener('keydown', e => {
-  if (e.metaKey || e.ctrlKey || e.altKey || !me) return;
+  if (e.metaKey || e.ctrlKey || e.altKey || !me || deskPet?.isOpen()) return;
   const t = e.target;
   if (t.closest && t.closest('input, textarea, select, [contenteditable]')) return;
   // 한글 입력 상태에서도 되도록 글자 대신 자판 위치(code)로 판단
@@ -1367,6 +1390,12 @@ const TABS = ['today', 'calendar', 'docs', 'log', 'achieve', 'together', 'office
 const PANE = { today: 'paneToday', calendar: 'paneCalendar', docs: 'paneDocs', log: 'paneLog', achieve: 'paneAchieve', together: 'paneTogether', office: 'paneOffice' };
 let currentTab = 'today', logUi = null, docsUi = null, calUi = null, petUi = null;
 function showTab(tab, { push = true } = {}) {
+  if (tab === 'pet') {
+    if (push && location.hash !== '#pet') history.replaceState(null, '', location.pathname + location.search + '#pet');
+    openDeskPet();
+    return;
+  }
+  deskPet?.hide();
   // 펫 알림을 누르고 들어오면: #mood → 오늘 기분, #lunch → 점심
   if (tab === 'letters') { setTimeout(() => petUi && petUi.openLetters(), 100); tab = 'achieve'; push = true; }
   if (tab === 'mood' || tab === 'lunch') { const k = tab; setTimeout(() => petUi && petUi.focus(k), 200); tab = 'today'; push = true; }
