@@ -694,3 +694,19 @@ dialog.pc-dlg::backdrop { background: rgba(5, 5, 12, .65); backdrop-filter: blur
 .letter-top small { color: var(--ink2); font-size: 12px; }
 .letter-text { white-space: pre-wrap; font-size: 14px; line-height: 1.7; color: var(--ink2); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .letter-list li.open .letter-text { -webkit-line-clamp: unset; display: block; color: var(--ink); }
+
+/* Voice conversation controls, including tablet landscape. */
+.pc-voice{padding:9px 12px 5px;border-top:1px solid var(--rule);background:#141624;flex:none;}
+.pc-voice-top,.pc-voice-choices{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.pc-voice-top{justify-content:space-between;}
+.pc-voice button,.pc-voice select{border:1px solid #879dd94d;background:#202842;color:#f5f2ff;border-radius:10px;padding:8px 10px;min-height:40px;font:inherit;font-size:13px;}
+.pc-voice button{cursor:pointer;}
+.pc-voice button[aria-pressed=true]{background:#a82d49;border-color:#ff8dab;color:white;}
+.pc-voice-toggle{display:flex;align-items:center;gap:5px;font-size:13px;white-space:nowrap;}
+.pc-voice-choices{margin-top:8px;}
+.pc-voice-choices label{display:flex;align-items:center;gap:5px;flex:1;min-width:0;font-size:12px;}
+.pc-voice select{width:100%;min-width:0;}
+.pc-voice button:disabled,.pc-voice select:disabled{opacity:.45;}
+#pcVoiceStatus{margin:6px 0 0;font-size:12px;color:#b9c6e1;min-height:1.45em;}
+.pc-log{min-height:0;}
+@media(max-width:420px){.pc-voice-top,.pc-voice-choices{gap:5px}.pc-voice button,.pc-voice select{font-size:12px;padding:7px;}}
