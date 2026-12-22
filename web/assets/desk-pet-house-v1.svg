@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 520" shape-rendering="crispEdges" aria-hidden="true">
+ <defs><pattern id="floor" width="100" height="38" patternUnits="userSpaceOnUse"><rect width="100" height="38" fill="#B18A64"/><path d="M0 0H100M0 38H100M50 0V38" stroke="#9B7558" opacity=".55" stroke-width="2"/><path d="M2 7H48M52 27H98" stroke="#C7A67F" stroke-width="2" opacity=".55"/></pattern><pattern id="wall" width="45" height="45" patternUnits="userSpaceOnUse"><rect width="45" height="45" fill="#EFE2C8"/><path d="M0 45V0H45" fill="none" stroke="#E5D5B7" stroke-width="1"/></pattern><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#284B75"/><stop offset="1" stop-color="#81B1CB"/></linearGradient></defs>
+ <!-- A front-open pixel dollhouse, with stepped cedar roof and wooden base. -->
+ <path d="M12 489H888V507H12Z" fill="#0B1422" opacity=".55"/>
+ <path d="M52 185H80V468H820V185H848V491H52Z" fill="#3A3443"/>
+ <path d="M90 162H810V344H90Z" fill="url(#wall)"/>
+ <path d="M90 337H810V353H90Z" fill="#8E6A54"/>
+ <path d="M90 353H810L832 470H68Z" fill="url(#floor)"/>
+ <path d="M68 470H832V488H68Z" fill="#73513F"/>
+ <!-- roof -->
+ <path d="M25 180H70V156H115V132H160V108H205V84H250V60H295V36H340V12H560V36H605V60H650V84H695V108H740V132H785V156H830V180H875V202H25Z" fill="#332A3C"/>
+ <path d="M48 180H86V160H131V136H176V112H221V88H266V64H311V40H356V27H544V40H589V64H634V88H679V112H724V136H769V160H814V180H852V191H48Z" fill="#A6584B"/>
+ <path d="M48 180H852V192H48Z" fill="#723F41"/>
+ <path d="M131 157H769M176 132H724M221 108H679M266 84H634M311 60H589" fill="none" stroke="#8F4E49" stroke-width="3" opacity=".48"/>
+ <path d="M414 70H486V138H414Z" fill="#6D4140"/><rect x="423" y="78" width="54" height="50" fill="#D2AB82"/><rect x="429" y="84" width="42" height="38" fill="#36536B"/><path d="M450 84V122M429 103H471" stroke="#E3C6A0" stroke-width="4"/><rect x="406" y="138" width="88" height="7" fill="#6D4140"/>
+ <path d="M72 195H828V214H72Z" fill="#D1A177"/>
+ <!-- outer posts -->
+ <path d="M72 214H95V469H72ZM805 214H828V469H805Z" fill="#7B5548"/><path d="M77 214H85V469H77ZM810 214H818V469H810Z" fill="#BF9066"/>
+ <!-- window -->
+ <rect x="120" y="229" width="157" height="100" fill="#6C554F"/><rect x="128" y="237" width="141" height="84" fill="url(#sky)"/><path d="M128 298h17v-15h20v-12h29v25h22v-19h23v-14h30v58H128Z" fill="#35566A"/><path d="M175 237V321M221 237V321M128 278H269" stroke="#EADDC3" stroke-width="7"/><rect x="113" y="322" width="171" height="9" fill="#A07D61"/>
+ <!-- bookshelf -->
+ <rect x="665" y="222" width="113" height="110" fill="#5A453D"/><rect x="674" y="230" width="96" height="42" fill="#C7A07A"/><rect x="674" y="280" width="96" height="44" fill="#C7A07A"/>
+ <rect x="682" y="237" width="12" height="35" fill="#3F6676"/><rect x="696" y="241" width="13" height="31" fill="#AD6556"/><rect x="712" y="233" width="12" height="39" fill="#7E8352"/><rect x="727" y="243" width="15" height="29" fill="#E1C48D"/><rect x="745" y="237" width="15" height="35" fill="#486B77"/>
+ <rect x="682" y="287" width="21" height="37" fill="#947A56"/><rect x="706" y="296" width="48" height="12" fill="#B07060"/><rect x="711" y="309" width="47" height="10" fill="#487380"/>
+ <!-- picture -->
+ <rect x="329" y="235" width="79" height="62" fill="#725C51"/><rect x="335" y="241" width="67" height="50" fill="#F5EBD7"/><path d="M341 284l15-16 10 7 11-19 19 28Z" fill="#87A6A0"/><rect x="381" y="249" width="9" height="9" fill="#D49D66"/>
+ <!-- plant -->
+ <rect x="296" y="310" width="7" height="43" fill="#637A4A"/><path d="M297 321h-24v-13h15v-13h12v14h18v-17h12v28h-26v13h-7Z" fill="#648663"/><path d="M281 337h37l-7 28h-23Z" fill="#AB6553"/>
+ <!-- rug and pillows -->
+ <path d="M276 385H626L649 454H252Z" fill="#426781"/><path d="M288 392H614L632 446H268Z" fill="#D5DFD9"/><path d="M306 398H596L608 439H292Z" fill="#7BA0AF"/><path d="M309 404H593L600 433H300Z" fill="#6B8F9D"/>
+ <!-- bed left -->
+ <path d="M104 385h128v45H104Z" fill="#67514B"/><path d="M99 376h140v44H99Z" fill="#B16C56"/><path d="M109 370h120v39H109Z" fill="#D99B7E"/><path d="M117 375h53v27h-53Z" fill="#EFDDC0"/><path d="M177 376h45v27h-45Z" fill="#D7B4A2"/><rect x="106" y="420" width="15" height="10" fill="#664C41"/><rect x="216" y="420" width="15" height="10" fill="#664C41"/>
+ <!-- bowl and side table right -->
+ <path d="M675 392h100v13H675Z" fill="#8E6653"/><path d="M683 405h10v35h-10ZM756 405h10v35h-10Z" fill="#68493F"/><path d="M700 381h44v11h-44Z" fill="#E9CBA1"/><path d="M705 376h34v6h-34Z" fill="#F5E4C6"/>
+ <path d="M681 444h49l-6 13h-37Z" fill="#557D98"/><rect x="682" y="441" width="47" height="6" fill="#9FCCD5"/>
+ <path d="M745 446h45l-6 13h-33Z" fill="#AB6553"/><path d="M752 440h30v6h-30Z" fill="#DFB17A"/>
+ <rect x="68" y="488" width="764" height="8" fill="#39445A"/>
+</svg>

@@ -305,7 +305,7 @@ export function initPet(ctx) {
     } catch (err) {
       chat.push({ role: 'assistant', content: `앗, 지금은 대답하기 어려워요 (${err.message}). 조금 뒤에 다시 말 걸어 주세요.`, actions: [] });
     }
-    sending = false; if (!ctx.isActive()) { chat = []; return; } saveChat(chat); renderChat(); voice?.reply(chat.at(-1)?.content);
+    sending = false; if (!ctx.isActive()) { chat = []; return; } saveChat(chat); renderChat(); voice?.reply(chat.at(-1)?.content);return {reply:chat.at(-1)?.content||'',actionsCount:chat.at(-1)?.actions?.filter(a=>!a.done).length||0};
   }
 
   // ==================================================================
@@ -399,7 +399,7 @@ export function initPet(ctx) {
   return {
     levelOf, growth, cheered, renderAchExtra,
     openLetters() { setTimeout(() => $('lgLetters')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 250); },
-    renderSlot, moodFor, openSettings, openChat, closeChat(){voice?.dispose();voice=null;if(cdlg?.open)cdlg.close();},
+    renderSlot, moodFor, openSettings, openChat, async askDesk(text){if(!ctx.isActive())throw Error('다시 로그인해 주세요.');if(sending||cdlg?.open)throw Error('진행 중인 대화를 먼저 마쳐 주세요.');chat=loadChat();return send(text);}, closeChat(){voice?.dispose();voice=null;if(cdlg?.open)cdlg.close();},
     moods: () => moods,
     focus(kind) {
       const el = $('lgPetSlot'); if (!el) return;
