@@ -710,3 +710,5 @@ dialog.pc-dlg::backdrop { background: rgba(5, 5, 12, .65); backdrop-filter: blur
 #pcVoiceStatus{margin:6px 0 0;font-size:12px;color:#b9c6e1;min-height:1.45em;}
 .pc-log{min-height:0;}
 @media(max-width:420px){.pc-voice-top,.pc-voice-choices{gap:5px}.pc-voice button,.pc-voice select{font-size:12px;padding:7px;}}
+
+.pc-voice-alt{display:flex;align-items:center;gap:8px;margin-top:8px;}.pc-voice-alt button{min-height:36px;}.pc-voice-alt small{color:#b9c6e1;font-size:11px;}
